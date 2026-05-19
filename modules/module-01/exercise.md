@@ -200,41 +200,74 @@ Recommendations require recent gameplay data immediately.
 
 # Task 3 — Service Map
 
-```
-                     +-------------------+
-                     |      gateway      |
-                     +---------+---------+
-                               |
-    ------------------------------------------------
-    |             |             |                  |
-    v             v             v                  v
-```
+                              +----------------------+
+                              |       gateway        |
+                              | FastAPI API Gateway  |
+                              +----------+-----------+
+                                         |
+   --------------------------------------------------------------------------------
+   |                     |                    |                  |                |
+   v                     v                    v                  v                v
 
-+---------------+ +---------------+ +---------------+ +---------------+
-| auth-service  | | game-service  | | social-service| | activity-serv |
-+-------+-------+ +-------+-------+ +-------+-------+ +-------+-------+
-|
-- - - - - - - - - -
-|                |
-v                v
++----------------+  +----------------+  +----------------+  +----------------+  +----------------+
+| user-service   |  | game-service   |  | activity-serv  |  | auth-service   |  | logging-serv   |
+| FastAPI        |  | FastAPI        |  | FastAPI        |  | FastAPI        |  | Flask          |
+| SQLite/Postgres|  | SQLite/Postgres|  | SQLite/Postgres|  | SQLite/Postgres|  | SQLAlchemy     |
++--------+-------+  +--------+-------+  +--------+-------+  +--------+-------+  +--------+-------+
+         |                   |                   |                                        ^
+         |                   |                   |                                        |
+         |                   |                   | REST: consent check                   |
+         |                   |                   +----------------------------------------+
+         |                   |
+         |                   |
+         |                   | REST: fetch game summary
+         |                   +<------------------------------------+
+         |                                                        |
+         |                                                        |
+         |                                           +------------+------------+
+         |                                           | recommendation-service |
+         |                                           | Personalized discovery |
+         |                                           +------------+------------+
+         |                                                        |
+         |                                                        | REST: recent activity
+         |                                                        |
+         |                                                        v
+         |                                           +-------------------------+
+         |                                           |    activity-service     |
+         |                                           +-------------------------+
 
-```
-                                      +---------------+ +---------------+
-                                      | notification  | | logging-serv  |
-                                      | Node.js       | | Flask         |
-                                      +---------------+ +---------------+
+                                           - - - - - - - - - - - - - - - -
+                                           RabbitMQ async events
+                                           - - - - - - - - - - - - - - - -
 
-                                                 ^
-                                                 |
-                                      +---------------+
-                                      | recommendation|
-                                      +---------------+
-```
+                                                +----------------------+
+                                                | notification-service |
+                                                | Node.js + SQLite     |
+                                                +----------------------+
+                                                         ^
+                                                         |
+                                                         |
+                                    activity.logged event |
+                                                         |
+                                                         |
+                                                +----------------------+
+                                                |   activity-service   |
+                                                +----------------------+
 
-Legend:
-------> REST (sync)
+                                                         |
+                                                         | activity.logged event
+                                                         v
 
-* * -> RabbitMQ event (async)
+                                                +----------------------+
+                                                |   logging-service    |
+                                                | Flask + SQLAlchemy   |
+                                                +----------------------+
+
+
+Legend
+------
+------>  REST / synchronous communication
+- - ->   RabbitMQ async event
 
 # REFLECTION.md
 
