@@ -65,3 +65,10 @@ def find_games(
         limit=limit,
         offset=offset,
     )
+#
+# Module 5 — CQRS:
+# In add_game(), after saving to the DB, also write to the Redis cache:
+#   from app.infrastructure.cache import set_game_summary
+#   set_game_summary(game.id, {"id": game.id, "title": game.title,
+#                               "genre": game.genre, "platform": game.platform,
+#                               "cover_url": game.cover_url})
