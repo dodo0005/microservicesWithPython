@@ -77,6 +77,17 @@ def find_games(
         limit=limit,
         offset=offset,
     )
+
+
+def delete_game(db: Session, game_id: str):
+    game = repository.delete_game(db, game_id)
+
+    if game is None:
+        raise ValueError(f"Game {game_id} not found")
+
+    return {"message": "Game deleted"}
+
+
 #
 # Module 5 — CQRS:
 # In add_game(), after saving to the DB, also write to the Redis cache:

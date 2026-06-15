@@ -61,3 +61,15 @@ def search_games(
     games = query.offset(offset).limit(limit).all()
 
     return games, total
+
+
+def delete_game(db: Session, game_id: str) -> Game | None:
+    game = get_game(db, game_id)
+
+    if game is None:
+        return None
+
+    db.delete(game)
+    db.commit()
+
+    return game

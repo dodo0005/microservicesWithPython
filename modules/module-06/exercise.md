@@ -160,8 +160,12 @@ Read through `auth_client.py` to understand how it works, then confirm that crea
 ## Discussion *(~10 min)*
 
 - You implemented `create_access_token`. The gateway verifies tokens using only the `SECRET_KEY` — never by calling `auth-service`. Why does that work, and what does it tell you about JWTs?
+Because JWTs are self-contained and signed. The token already includes the claims (sub, role, exp) and is cryptographically signed using a shared SECRET_KEY. The gateway just verifies the signature locally. This shows JWTs are stateless authentication tokens — no database or service call is needed to validate them, only the secret.
 - The gateway checks identity. The service checks role. Why are those two responsibilities in different places?
+The gateway handles authentication (who you are), while the service handles authorization (what you can do).
+This separation keeps the gateway simple and centralized for access control, while each service enforces its own business rules. It also prevents the gateway from needing to understand every domain-specific permission model.
 - Why must `/v1/auth/token` stay public even though everything else requires a token?
+  Because it is the entry point to authentication. If it required a token, users could never log in or obtain one in the first place. It must remain open so clients can exchange credentials for a JWT, after which all other endpoints become protected.
 
 ---
 

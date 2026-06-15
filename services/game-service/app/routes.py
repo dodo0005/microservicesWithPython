@@ -11,6 +11,7 @@
 # and return a 422 Unprocessable Entity error.
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
+from app.security import require_admin
 
 from app.database import get_db
 from app import service, schemas
@@ -59,9 +60,6 @@ def get_game_summary_endpoint(game_id: str):
     return summary
 
 
-
-
-
 @router.get("/{game_id}", response_model=schemas.GameOut)
 def get_game(
     game_id: str,
@@ -75,6 +73,23 @@ def get_game(
             status_code=404,
             detail=str(e),
         )
+
+
+@router.delete("/{game_id}", dependencies=[Depends(require_admin)])
+def delete_game(
+    game_id: str,
+    db: Session = Depends(get_db),
+):
+    try:
+        return service.delete_game(db, game_id)
+
+    except ValueError as e:
+        raise HTTPException(
+            status_code=404,
+            detail=str(e),
+        )
+
+
 #
 # Module 5 — CQRS: also add this endpoint (declare it before /{game_id}):
 # - GET /v1/games/{game_id}/summary -> read from Redis cache (404 if not cached)
