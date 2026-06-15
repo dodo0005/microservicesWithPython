@@ -18,7 +18,8 @@ The game-service now has two models for the same data: SQLite for writes, Redis 
 
 Think about what kind of queries each model is optimised for, and what would happen if you tried to use the write model for high-traffic read operations.
 
-> *Your answer:*
+> *Your answer:
+Using two models lets each one be optimized for its job. SQLite is good for accurate writes and maintaining the source of truth, while Redis is optimized for fast reads. If all reads went to SQLite under heavy traffic, database performance could become a bottleneck.*
 
 ---
 
@@ -30,7 +31,10 @@ The logging-service checks GDPR consent before recording any activity. If a user
 
 From a system design perspective: where is the right place to enforce this rule — in the logging-service, in the activity-service, or at the gateway? Why?
 
-> *Your answer:*
+> *Your answer:
+The consent check means we must accept that some activities will never be stored. This is intentional because user privacy takes priority over complete data collection.
+
+The logging-service is the best place to enforce this rule because it is responsible for storing logs. This ensures consent is checked no matter where the request comes from.*
 
 ---
 
@@ -42,7 +46,10 @@ With CQRS, your write model and read model can drift out of sync — a game is u
 
 Is there a class of applications where eventual consistency is never acceptable? What are they?
 
-> *Your answer:*
+> *Your answer:
+The inconsistency matters when users need the most up-to-date information, such as editing data and expecting immediate changes. It is acceptable for things like game summaries, dashboards, or analytics where a short delay is not important.
+
+Eventual consistency is generally not acceptable in systems like banking, payments, or medical records where data must always be accurate and up to date.*
 
 ---
 

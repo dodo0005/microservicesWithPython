@@ -40,8 +40,8 @@ docker compose -f docker-compose.infra.yml ps
 Install new dependencies:
 
 ```bash
-cd services/game-service && pip install -r requirements.txt
-cd services/logging-service && pip install -r requirements.txt
+cd services/game-service | pip install -r requirements.txt
+cd services/logging-service | pip install -r requirements.txt
 ```
 
 ---
